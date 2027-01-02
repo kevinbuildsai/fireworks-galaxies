@@ -130,11 +130,11 @@ for (let z = -6.9; z < 7.0; z += pebbleRng.rr(0.7, 1.25)){
 instanced(rbox(0.16, 0.055, 0.13, 0.026, 2), WHITE_MAT, pebbleEntries, scene, false);
 // semi-transparent resin slab so the river bed and the fish show through
 const waterMat = new THREE.MeshStandardMaterial({
-  color: C.waterLight, roughness: 0.24, metalness: 0.02,
-  transparent: true, opacity: 0.36, depthWrite: false
+  color: 0x4fb6bb, roughness: 0.24, metalness: 0.02,
+  transparent: true, opacity: 0.32, depthWrite: false
 });
 addMesh(rbox(3.04, 0.40, 15.0, 0.12, 3), waterMat, 0, 1.10, 0);
-const fishSchool = createFishSchool({ scene, rbox, mat });
+const fishSchool = createFishSchool({ scene, mat });
 // gentle grass slopes down to the water on both sides, running front-to-back
 [-1, 1].forEach(side => {
   const slope = new THREE.Shape();

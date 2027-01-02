@@ -109,22 +109,28 @@ Under the surface, six chunky toy koi cruise along their own lanes (see Motion).
 
 The only moving things in the scene are the fish; everything else stays still so the shadow map stays static.
 
-- **Module.** Keep the fish in `src/scenes/stone-bridge-fish.js`, exporting `createFishSchool({ scene, rbox, mat })` which returns `{ update(now), group }`. Give it its own seeded RNG (`createRng(20270105)`) so the fish never disturb the layout of the rest of the scene. `stone-bridge.js` creates it beside the water slab and calls `update(now)` from the render loop's `onFrame(now)` hook.
-- **Water and bed.** Water is a chunky slab of `MeshStandardMaterial` with color `0x7dd0d3`, roughness about 0.24, metalness 0.02, `transparent: true`, `opacity` about 0.36 and `depthWrite: false` so the bed and fish show through. The bed slab (top at y = 0.90) is teal (`0x4f9a9c`); scatter 12–16 small rounded pebbles on the bed with a separate seed (instanced, no shadows). Water top sits at y = 1.30, grass tops above it.
-- **Fish shape.** Each fish is a small group facing +X, built from the shared rounded-box helper: rounded body about 0.68 × 0.22 × 0.19 with radius 0.10; a lighter dorsal strip about 0.22 × 0.075 × 0.042 tilted back on top; a flat four-sided cone tail fan (radius 0.135, length 0.29, flattened to about a third in z) hung on a pivot behind the body so it can swing; two tiny dark sphere eyes on the sides of the head. Body roughness about 0.62, fins about 0.66, matte toy finish. Six tints with lighter fins: orange `0xf2843f`, gold `0xf5c95a`, cream `0xf7f0e2`, coral `0xe8604c`, slate `0x6f86a6`, amber `0xef9a5a`. Vary each fish's overall scale by about 0.88–1.06 from the seeded RNG.
-- **Lanes.** Each fish cruises on its own horizontal ellipse in the river: `x = cx + rx * cos(theta)`, `z = cz + rz * sin(theta)`, with `theta` advancing at a constant signed angular speed. Keep every lane inside |x| ≤ 1.1 and |z| ≤ 6.3 and the body centers at y = 1.05–1.10, so fish never touch banks, bed, bridge foundation or the water surface. Suggested lanes:
+- **Module.** Keep the fish in `src/scenes/stone-bridge-fish.js`, exporting `createFishSchool({ scene, mat })` which returns `{ update(now), group }`. Give it its own seeded RNG (`createRng(20270105)`) so the fish never disturb the layout of the rest of the scene. `stone-bridge.js` creates it beside the water slab and calls `update(now)` from the render loop's `onFrame(now)` hook.
+- **Water and bed.** Water is a chunky slab of `MeshStandardMaterial` with color `0x4fb6bb`, roughness about 0.24, metalness 0.02, `transparent: true`, `opacity` about 0.32 and `depthWrite: false` so the bed and fish show through. The bed slab (top at y = 0.90) is teal (`0x4f9a9c`); scatter 12–16 small rounded pebbles on the bed with a separate seed (instanced, no shadows). Water top sits at y = 1.30, grass tops above it.
+- **Fish shape — must read as a fish at a glance.** Each fish is a small group facing +X and built from custom chunky geometry, not boxes:
+  - Body: a lofted teardrop along +X, about 0.70 long, half-height 0.11, half-width 0.085 (10 radial sides, 14 rings): round full nose, widest girth at about 55% of the length, then tapering smoothly to a slim tail root. Low-poly smooth normals, matte finish (roughness about 0.58).
+  - Tail: a forked fan fin in the vertical XY plane, root at the tail root, two round lobes reaching about x = -0.22 and y = ±0.13 with a V-notch at about (−0.15, 0), extruded to a chunky ~0.05 thick slab with bevels. It hangs on a pivot at the tail root so it can swing.
+  - Dorsal fin: a rounded fin leaning back over the middle of the back, base about 0.24 long, height about 0.075, same beveled chunky slab look.
+  - Pectoral fins: one small rounded side fin per flank just behind the head, splayed back and outward, tilted about 1.15 rad around X so it reads from above.
+  - Eyes: two small dark glossy spheres (radius 0.026) on the sides of the head, slightly proud of the body, roughness about 0.3.
+  - Six body tints with a lighter fin tint: orange `0xf47a2f`, gold `0xf5b93a`, cream `0xfbf3e3`, coral `0xe84f3d`, slate `0x4f76a3`, amber `0xee8440`. Vary each fish's overall scale by about 0.90–1.04 from the seeded RNG.
+- **Lanes.** Each fish cruises on its own horizontal ellipse in the river: `x = cx + rx * cos(theta)`, `z = cz + rz * sin(theta)`, with `theta` advancing at a constant signed angular speed. Keep every lane inside |x| ≤ 1.1 and |z| ≤ 6.3 and the body centers at y = 1.06–1.09, so fish, fins and tail stay under the water surface (1.30) and above the bed (0.90), clear of banks and bridge foundation. Suggested lanes:
 
   | # | cx | cz | rx | rz | y | surface speed | dir | phase |
   |---|---|---|---|---|---|---|---|---|
-  | 1 | -0.42 | 2.10 | 0.55 | 2.40 | 1.05 | 0.52 | 1 | 0.3 |
+  | 1 | -0.42 | 2.10 | 0.55 | 2.40 | 1.06 | 0.52 | 1 | 0.3 |
   | 2 | 0.48 | -1.60 | 0.42 | 2.80 | 1.09 | 0.46 | -1 | 2.1 |
-  | 3 | 0.05 | 4.40 | 0.62 | 1.90 | 1.06 | 0.58 | 1 | 4.2 |
-  | 4 | -0.35 | -4.20 | 0.52 | 2.00 | 1.10 | 0.55 | 1 | 1.2 |
-  | 5 | 0.35 | 0.20 | 0.38 | 1.15 | 1.05 | 0.72 | -1 | 5.0 |
+  | 3 | 0.05 | 4.40 | 0.62 | 1.90 | 1.07 | 0.58 | 1 | 4.2 |
+  | 4 | -0.35 | -4.20 | 0.52 | 2.00 | 1.09 | 0.55 | 1 | 1.2 |
+  | 5 | 0.35 | 0.20 | 0.38 | 1.15 | 1.06 | 0.72 | -1 | 5.0 |
   | 6 | -0.05 | 1.00 | 0.74 | 1.35 | 1.08 | 0.60 | 1 | 3.3 |
 
   Angular speed = surface speed / ((rx + rz) / 2).
-- **Animation.** Position from the ellipse; heading from the tangent (`rotation.y = atan2(-vz, vx)`); a gentle vertical bob of about ±0.02 at a different rate per fish; tail pivot swings about ±0.46 rad at 4.6 + surface speed × 3.2 rad/s, phase-offset per fish. All motion is a pure function of elapsed time in seconds, so there is no integration drift.
+- **Animation.** Position from the ellipse; heading from the tangent (`rotation.y = atan2(-vz, vx)` plus a small body sway of ±0.06 rad); a gentle vertical bob of about ±0.018 at a different rate per fish; tail pivot swings about ±0.5 rad at 4.6 + surface speed × 3.2 rad/s, phase-offset per fish. All motion is a pure function of elapsed time in seconds, so there is no integration drift.
 - **Shadows.** Fish set `castShadow = false` (receive shadows is fine); they are under water and must never invalidate the static shadow map. Do not refresh the shadow map per frame.
 - **Reduced motion.** When `window.matchMedia('(prefers-reduced-motion: reduce)').matches` or the page URL carries `?motion=0`, call only the initial pose (`update(0)`) and skip per-frame updates; the fish hold still and everything else renders unchanged.
 
@@ -156,7 +162,7 @@ Go through the positions and sizes of the parts and fix these typical mistakes:
 - the steps reach the ground at both ends and touch the deck, and the wing walls meet the banks with no gap and no overlap
 - the boat floats on the water surface and does not cut into a bank or the arch
 - the fish swim entirely under the water surface and above the bed, never poking through the surface, a bank or the bridge foundation, and their tails never poke out of the water
-- the water is translucent enough that the bed pebbles and fish colours read clearly from the full view and from the River / Water close-up, yet still reads as teal water; fish face their direction of travel, tails wag, and nothing jitters or flips when a fish passes under the arch or the boat
+- the water is translucent enough that the bed pebbles and fish colours read clearly from the full view and from the River / Water close-up, yet still reads as teal water; every fish clearly reads as a fish from the side and from above (tapered body, forked tail, dorsal and side fins, visible eyes), faces its direction of travel, wags its forked tail, and nothing jitters or flips when a fish passes under the arch or the boat
 - fish cast no shadows and the shadow map is not refreshed per frame
 - with `prefers-reduced-motion` or `?motion=0` the fish hold a still pose and the rest of the page renders unchanged
 - voussoirs, ashlar blocks, cobbles and boulders sit on their surfaces and never z-fight or poke through each other

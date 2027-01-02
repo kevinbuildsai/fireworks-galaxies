@@ -3,72 +3,158 @@ import { createRng } from '../runtime/rng.js';
 
 /* Six chunky toy koi cruising under the resin water slab. Each fish keeps to
    its own elliptical lane, faces along the tangent of that lane, bobs a
-   little and wags its tail. Lanes stay inside |x| <= 1.1 and |z| <= 6.3 so no
-   fish pokes through the banks, the bed or the bridge foundation. */
+   little and wags its forked tail. Lanes stay inside |x| <= 1.1 and
+   |z| <= 6.3 so no fish pokes through the banks, the bed or the foundation. */
 const LANES = [
-  { cx: -0.42, cz: 2.10, rx: 0.55, rz: 2.40, y: 1.05, speed: 0.52, dir: 1, phase: 0.3 },
+  { cx: -0.42, cz: 2.10, rx: 0.55, rz: 2.40, y: 1.06, speed: 0.52, dir: 1, phase: 0.3 },
   { cx: 0.48, cz: -1.60, rx: 0.42, rz: 2.80, y: 1.09, speed: 0.46, dir: -1, phase: 2.1 },
-  { cx: 0.05, cz: 4.40, rx: 0.62, rz: 1.90, y: 1.06, speed: 0.58, dir: 1, phase: 4.2 },
-  { cx: -0.35, cz: -4.20, rx: 0.52, rz: 2.00, y: 1.10, speed: 0.55, dir: 1, phase: 1.2 },
-  { cx: 0.35, cz: 0.20, rx: 0.38, rz: 1.15, y: 1.05, speed: 0.72, dir: -1, phase: 5.0 },
+  { cx: 0.05, cz: 4.40, rx: 0.62, rz: 1.90, y: 1.07, speed: 0.58, dir: 1, phase: 4.2 },
+  { cx: -0.35, cz: -4.20, rx: 0.52, rz: 2.00, y: 1.09, speed: 0.55, dir: 1, phase: 1.2 },
+  { cx: 0.35, cz: 0.20, rx: 0.38, rz: 1.15, y: 1.06, speed: 0.72, dir: -1, phase: 5.0 },
   { cx: -0.05, cz: 1.00, rx: 0.74, rz: 1.35, y: 1.08, speed: 0.60, dir: 1, phase: 3.3 }
 ];
 
 const TINTS = [
-  { body: 0xf2843f, fin: 0xf7b27a },
-  { body: 0xf5c95a, fin: 0xfbe0a0 },
-  { body: 0xf7f0e2, fin: 0xf2b6a6 },
-  { body: 0xe8604c, fin: 0xf59a86 },
-  { body: 0x6f86a6, fin: 0xa9b8cf },
-  { body: 0xef9a5a, fin: 0xf8c495 }
+  { body: 0xf47a2f, fin: 0xf9ad6c },
+  { body: 0xf5b93a, fin: 0xfcd98a },
+  { body: 0xfbf3e3, fin: 0xf4b6a2 },
+  { body: 0xe84f3d, fin: 0xf58a76 },
+  { body: 0x4f76a3, fin: 0x9db6d4 },
+  { body: 0xee8440, fin: 0xf7b480 }
 ];
 
-export function createFishSchool({ scene, rbox, mat }) {
+/* Fish body: a lofted teardrop along +X — rounded full head, widest girth just
+   behind the head, then tapering smoothly to a slim tail root. */
+function bodyGeometry(length, halfH, halfW) {
+  const rings = 14, sides = 10;
+  const xNose = length * 0.52, xTail = -length * 0.48;
+  const girth = (u) => u >= 0.55
+    ? Math.sqrt(Math.max(0, 1 - ((u - 0.55) / 0.45) ** 2))
+    : 0.22 + 0.78 * Math.sin((u / 0.55) * Math.PI / 2);
+  const pos = [], idx = [];
+  for (let i = 1; i < rings; i++) {
+    const u = i / rings;
+    const x = xTail + (xNose - xTail) * u;
+    const g = girth(u);
+    for (let j = 0; j < sides; j++) {
+      const a = (j / sides) * Math.PI * 2;
+      pos.push(x, Math.sin(a) * halfH * g, Math.cos(a) * halfW * g);
+    }
+  }
+  for (let i = 0; i < rings - 2; i++) {
+    for (let j = 0; j < sides; j++) {
+      const a = i * sides + j, b = i * sides + (j + 1) % sides;
+      const c = (i + 1) * sides + j, d = (i + 1) * sides + (j + 1) % sides;
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const nose = pos.length / 3; pos.push(xNose, 0, 0);
+  const tail = pos.length / 3; pos.push(xTail, 0, 0);
+  const last = (rings - 2) * sides;
+  for (let j = 0; j < sides; j++) {
+    idx.push(nose, last + (j + 1) % sides, last + j);
+    idx.push(tail, (j + 1) % sides, j);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/* Forked fan tail: thin chunky slab in the vertical XY plane, root at x = 0. */
+function tailGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0.02, 0.042);
+  s.quadraticCurveTo(-0.05, 0.09, -0.22, 0.13);
+  s.quadraticCurveTo(-0.26, 0.08, -0.15, 0.005);
+  s.quadraticCurveTo(-0.26, -0.08, -0.22, -0.13);
+  s.quadraticCurveTo(-0.05, -0.09, 0.02, -0.042);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.028, bevelEnabled: true, bevelThickness: 0.011, bevelSize: 0.009,
+    bevelSegments: 2, curveSegments: 8
+  });
+  geo.translate(0, 0, -0.014);
+  return geo;
+}
+
+/* Rounded dorsal fin that leans back over the middle of the back. */
+function dorsalGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0.11, 0);
+  s.quadraticCurveTo(0.05, 0.075, -0.04, 0.075);
+  s.quadraticCurveTo(-0.10, 0.055, -0.13, 0);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.024, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.008,
+    bevelSegments: 2, curveSegments: 6
+  });
+  geo.translate(0, 0, -0.012);
+  return geo;
+}
+
+/* Small side fin, root at the origin, fanning back and out. */
+function pectoralGeometry() {
+  const s = new THREE.Shape();
+  s.moveTo(0, 0);
+  s.quadraticCurveTo(-0.02, 0.05, -0.10, 0.05);
+  s.quadraticCurveTo(-0.085, 0.01, -0.02, -0.015);
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, {
+    depth: 0.016, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006,
+    bevelSegments: 1, curveSegments: 5
+  });
+  geo.translate(0, 0, -0.008);
+  return geo;
+}
+
+export function createFishSchool({ scene, mat }) {
   const { rr } = createRng(20270105);
   const school = new THREE.Group();
   school.name = 'fish-school';
   scene.add(school);
 
-  const eyeGeo = new THREE.SphereGeometry(0.03, 8, 6);
-  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2b2a30, roughness: 0.35, metalness: 0 });
-
-  // tail fin: flattened four-sided cone, apex towards the body at +X
-  const tailGeo = new THREE.ConeGeometry(0.135, 0.29, 4, 1);
-  tailGeo.rotateZ(-Math.PI / 2);
-  tailGeo.scale(1, 1, 0.34);
+  const bodyGeo = bodyGeometry(0.70, 0.11, 0.085);
+  const tailGeo = tailGeometry();
+  const dorsalGeo = dorsalGeometry();
+  const pectoralGeo = pectoralGeometry();
+  const eyeGeo = new THREE.SphereGeometry(0.026, 10, 8);
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2b2a30, roughness: 0.3, metalness: 0 });
 
   const fish = LANES.map((lane, i) => {
     const tint = TINTS[i % TINTS.length];
     const root = new THREE.Group();
     root.position.set(lane.cx + lane.rx, lane.y, lane.cz);
 
-    const bodyMat = mat(tint.body, 0.62);
-    const finMat = mat(tint.fin, 0.66);
+    const bodyMat = mat(tint.body, 0.58);
+    const finMat = mat(tint.fin, 0.64);
 
-    const body = new THREE.Mesh(rbox(0.68, 0.22, 0.19, 0.10, 3), bodyMat);
-    body.position.y = 0.02;
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
     body.receiveShadow = true;
     root.add(body);
 
-    const dorsal = new THREE.Mesh(rbox(0.22, 0.075, 0.042, 0.028, 2), finMat);
-    dorsal.position.set(-0.04, 0.115, 0);
-    dorsal.rotation.z = 0.32;
+    const dorsal = new THREE.Mesh(dorsalGeo, finMat);
+    dorsal.position.set(-0.03, 0.072, 0);
     root.add(dorsal);
 
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(-0.30, 0.015, 0);
+    tailPivot.position.set(-0.33, 0.004, 0);
     const tail = new THREE.Mesh(tailGeo, finMat);
-    tail.position.x = -0.13;
     tailPivot.add(tail);
     root.add(tailPivot);
 
     [-1, 1].forEach((sz) => {
+      const fin = new THREE.Mesh(pectoralGeo, finMat);
+      fin.position.set(0.10, -0.015, sz * 0.068);
+      fin.rotation.set(sz * 1.15, 0, -0.32);
+      root.add(fin);
       const eye = new THREE.Mesh(eyeGeo, eyeMat);
-      eye.position.set(0.215, 0.07, sz * 0.088);
+      eye.position.set(0.245, 0.032, sz * 0.056);
       root.add(eye);
     });
 
-    const s = rr(0.88, 1.06);
+    const s = rr(0.90, 1.04);
     root.scale.setScalar(s);
     school.add(root);
 
@@ -88,12 +174,13 @@ export function createFishSchool({ scene, rbox, mat }) {
       const theta = f.phase + f.dir * f.omega * t;
       const x = f.cx + f.rx * Math.cos(theta);
       const z = f.cz + f.rz * Math.sin(theta);
-      const y = f.y + Math.sin(t * f.bob + f.phase * 2) * 0.022;
+      const y = f.y + Math.sin(t * f.bob + f.phase * 2) * 0.018;
       const vx = -f.rx * Math.sin(theta) * f.dir * f.omega;
       const vz = f.rz * Math.cos(theta) * f.dir * f.omega;
+      const swing = Math.sin(t * f.wag + f.phase);
       f.root.position.set(x, y, z);
-      f.root.rotation.y = Math.atan2(-vz, vx);
-      f.tail.rotation.y = Math.sin(t * f.wag + f.phase) * 0.46;
+      f.root.rotation.y = Math.atan2(-vz, vx) + swing * 0.06;
+      f.tail.rotation.y = swing * 0.5;
     }
   }
 
