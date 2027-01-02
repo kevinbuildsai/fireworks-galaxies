@@ -62,20 +62,21 @@ function bodyGeometry(length, halfH, halfW) {
   return geo;
 }
 
-/* Forked fan tail: thin chunky slab in the vertical XY plane, root at x = 0. */
+/* Forked fan tail: a slim, thin-finned sheet in the vertical XY plane, root
+   at x = 0. Kept small and light so it reads as a fin, not a chunky slab. */
 function tailGeometry() {
   const s = new THREE.Shape();
-  s.moveTo(0.02, 0.042);
-  s.quadraticCurveTo(-0.05, 0.09, -0.22, 0.13);
-  s.quadraticCurveTo(-0.26, 0.08, -0.15, 0.005);
-  s.quadraticCurveTo(-0.26, -0.08, -0.22, -0.13);
-  s.quadraticCurveTo(-0.05, -0.09, 0.02, -0.042);
+  s.moveTo(0.015, 0.03);
+  s.quadraticCurveTo(-0.045, 0.058, -0.155, 0.082);
+  s.quadraticCurveTo(-0.115, 0.044, -0.095, 0.0);
+  s.quadraticCurveTo(-0.115, -0.044, -0.155, -0.082);
+  s.quadraticCurveTo(-0.045, -0.058, 0.015, -0.03);
   s.closePath();
   const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.028, bevelEnabled: true, bevelThickness: 0.011, bevelSize: 0.009,
+    depth: 0.01, bevelEnabled: true, bevelThickness: 0.0035, bevelSize: 0.003,
     bevelSegments: 2, curveSegments: 8
   });
-  geo.translate(0, 0, -0.014);
+  geo.translate(0, 0, -0.005);
   return geo;
 }
 
@@ -128,7 +129,7 @@ export function createFishSchool({ scene, mat }) {
     root.position.set(lane.cx + lane.rx, lane.y, lane.cz);
 
     const bodyMat = mat(tint.body, 0.58);
-    const finMat = mat(tint.fin, 0.64);
+    const finMat = mat(tint.fin, 0.82);
 
     const body = new THREE.Mesh(bodyGeo, bodyMat);
     body.receiveShadow = true;
