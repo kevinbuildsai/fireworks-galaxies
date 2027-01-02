@@ -23,6 +23,9 @@ const TINTS = [
   { body: 0xee8440, fin: 0xf7b480 }
 ];
 
+const TAIL_PIVOT = [-0.372, 0.004, 0];
+const PEDUNCLE = { pos: [-0.30, 0.004, 0], scale: [0.085, 0.050, 0.038] };
+
 /* Fish body: a lofted teardrop along +X — rounded full head, widest girth just
    behind the head, then tapering smoothly to a slim tail root. */
 function bodyGeometry(length, halfH, halfW) {
@@ -62,6 +65,15 @@ function bodyGeometry(length, halfH, halfW) {
   return geo;
 }
 
+/* Centred, softly bevelled fin sheet extruded from a 2D outline. */
+function finGeometry(shape, { depth, bevelThickness, bevelSize, bevelSegments, curveSegments }) {
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: true, bevelThickness, bevelSize, bevelSegments, curveSegments
+  });
+  geo.translate(0, 0, -depth / 2);
+  return geo;
+}
+
 /* Forked fan tail: a slim, thin-finned sheet in the vertical XY plane. The
    narrow root reaches forward into the peduncle so the fin grows out of the
    body instead of meeting it at a point. */
@@ -75,12 +87,10 @@ function tailGeometry() {
   s.quadraticCurveTo(-0.10, -0.078, -0.045, -0.06);
   s.quadraticCurveTo(0.02, -0.04, 0.075, -0.012);
   s.closePath();
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.01, bevelEnabled: true, bevelThickness: 0.0035, bevelSize: 0.003,
+  return finGeometry(s, {
+    depth: 0.01, bevelThickness: 0.0035, bevelSize: 0.003,
     bevelSegments: 2, curveSegments: 8
   });
-  geo.translate(0, 0, -0.005);
-  return geo;
 }
 
 /* Rounded dorsal fin that leans back over the middle of the back. */
@@ -90,12 +100,10 @@ function dorsalGeometry() {
   s.quadraticCurveTo(0.05, 0.075, -0.04, 0.075);
   s.quadraticCurveTo(-0.10, 0.055, -0.13, 0);
   s.closePath();
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.024, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.008,
+  return finGeometry(s, {
+    depth: 0.024, bevelThickness: 0.009, bevelSize: 0.008,
     bevelSegments: 2, curveSegments: 6
   });
-  geo.translate(0, 0, -0.012);
-  return geo;
 }
 
 /* Small side fin, root at the origin, fanning back and out. */
@@ -105,12 +113,10 @@ function pectoralGeometry() {
   s.quadraticCurveTo(-0.02, 0.05, -0.10, 0.05);
   s.quadraticCurveTo(-0.085, 0.01, -0.02, -0.015);
   s.closePath();
-  const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.016, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006,
+  return finGeometry(s, {
+    depth: 0.016, bevelThickness: 0.006, bevelSize: 0.006,
     bevelSegments: 1, curveSegments: 5
   });
-  geo.translate(0, 0, -0.008);
-  return geo;
 }
 
 export function createFishSchool({ scene, mat }) {
@@ -125,7 +131,7 @@ export function createFishSchool({ scene, mat }) {
   const pectoralGeo = pectoralGeometry();
   const peduncleGeo = new THREE.SphereGeometry(1, 12, 8);
   const eyeGeo = new THREE.SphereGeometry(0.026, 10, 8);
-  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2b2a30, roughness: 0.3, metalness: 0 });
+  const eyeMat = mat(0x2b2a30, 0.3);
 
   const fish = LANES.map((lane, i) => {
     const tint = TINTS[i % TINTS.length];
@@ -141,8 +147,8 @@ export function createFishSchool({ scene, mat }) {
 
     // Rounded tail stalk (peduncle) bridging the body tip and the fin.
     const peduncle = new THREE.Mesh(peduncleGeo, bodyMat);
-    peduncle.scale.set(0.085, 0.050, 0.038);
-    peduncle.position.set(-0.30, 0.004, 0);
+    peduncle.position.fromArray(PEDUNCLE.pos);
+    peduncle.scale.fromArray(PEDUNCLE.scale);
     peduncle.receiveShadow = true;
     root.add(peduncle);
 
@@ -151,12 +157,11 @@ export function createFishSchool({ scene, mat }) {
     root.add(dorsal);
 
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(-0.372, 0.004, 0);
-    const tail = new THREE.Mesh(tailGeo, finMat);
-    tailPivot.add(tail);
+    tailPivot.position.fromArray(TAIL_PIVOT);
+    tailPivot.add(new THREE.Mesh(tailGeo, finMat));
     root.add(tailPivot);
 
-    [-1, 1].forEach((sz) => {
+    for (const sz of [-1, 1]) {
       const fin = new THREE.Mesh(pectoralGeo, finMat);
       fin.position.set(0.10, -0.015, sz * 0.068);
       fin.rotation.set(sz * 1.15, 0, -0.32);
@@ -164,19 +169,16 @@ export function createFishSchool({ scene, mat }) {
       const eye = new THREE.Mesh(eyeGeo, eyeMat);
       eye.position.set(0.245, 0.032, sz * 0.056);
       root.add(eye);
-    });
+    }
 
-    const s = rr(0.90, 1.04);
-    root.scale.setScalar(s);
+    root.scale.setScalar(rr(0.90, 1.04));
     school.add(root);
 
     return {
-      root,
-      tail: tailPivot,
-      ...lane,
-      omega: lane.speed / ((lane.rx + lane.rz) * 0.5),
-      wag: 4.6 + lane.speed * 3.2,
-      bob: rr(0.7, 1.0)
+      root, tail: tailPivot, omega: lane.speed / ((lane.rx + lane.rz) * 0.5),
+      cx: lane.cx, cz: lane.cz, rx: lane.rx, rz: lane.rz, y: lane.y,
+      dir: lane.dir, phase: lane.phase,
+      wag: 4.6 + lane.speed * 3.2, bob: rr(0.7, 1.0)
     };
   });
 
@@ -184,14 +186,15 @@ export function createFishSchool({ scene, mat }) {
     const t = now / 1000;
     for (const f of fish) {
       const theta = f.phase + f.dir * f.omega * t;
-      const x = f.cx + f.rx * Math.cos(theta);
-      const z = f.cz + f.rz * Math.sin(theta);
-      const y = f.y + Math.sin(t * f.bob + f.phase * 2) * 0.018;
-      const vx = -f.rx * Math.sin(theta) * f.dir * f.omega;
-      const vz = f.rz * Math.cos(theta) * f.dir * f.omega;
+      const sinT = Math.sin(theta), cosT = Math.cos(theta);
       const swing = Math.sin(t * f.wag + f.phase);
-      f.root.position.set(x, y, z);
-      f.root.rotation.y = Math.atan2(-vz, vx) + swing * 0.06;
+      f.root.position.set(
+        f.cx + f.rx * cosT,
+        f.y + Math.sin(t * f.bob + f.phase * 2) * 0.018,
+        f.cz + f.rz * sinT
+      );
+      f.root.rotation.y =
+        Math.atan2(-f.dir * f.rz * cosT, -f.dir * f.rx * sinT) + swing * 0.06;
       f.tail.rotation.y = swing * 0.44;
     }
   }
