@@ -32,6 +32,10 @@ npm run start:little-dioramas      # 只启动小石桥 & 元旦广场
 
 改完代码后可以运行 `npm run check`：对 `apps/`、`packages/`、`scripts/`、`hub/` 下的全部 JS 做 `node --check` 语法校验，同时检查相对 `import`、HTML 的 `src`/`href`、importmap 映射和场景页引用是否都指向真实文件，并确认 `apps/` 下每个项目都能在工作区总览里打开。
 
+### 分支与合并
+
+新功能在独立分支开发，例如 `git switch -c feat/xxx`；`npm run check` 通过后切回 `main`，用 `git merge --no-ff feat/xxx` 合并，保留合并提交以记录该分支的全部改动，再 `git push origin main`。已合并的分支可以直接删除；小修小改可直接在 `main` 上提交。
+
 ## 工作区总览（Hub）
 
 `npm start` 只起一个静态服务和一个页面（`http://127.0.0.1:4173/`，自动跳转到 `/hub/`），顶部 tab 列出 `apps/` 下的全部项目，点哪个就在当前页用 iframe 挂载哪个，切走时立即卸载上一个，保证同一时间只有一个 WebGL 上下文与一套阴影贴图。
