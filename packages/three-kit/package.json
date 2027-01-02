@@ -1,0 +1,16 @@
+{
+  "name": "@fireworks-galaxies/three-kit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reusable Three.js helpers shared by Fireworks-Galaxies scenes: seeded RNG, disposal, compatibility layer and orbit controls",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./rng": "./src/rng.js",
+    "./dispose": "./src/dispose.js",
+    "./compat": "./src/compat.js",
+    "./orbit": "./src/orbit.js"
+  },
+  "files": ["src"]
+}

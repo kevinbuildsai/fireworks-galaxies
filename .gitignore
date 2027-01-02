@@ -1,0 +1,14 @@
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+node_modules/
+dist/
+.workbuddy/
+.env
+.env.*
+*.local
+.idea/
+__pycache__/
+*.pyc
+*~

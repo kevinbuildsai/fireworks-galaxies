@@ -1,0 +1,25 @@
+{
+  "name": "fireworks-galaxies",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fireworks-Galaxies — a monorepo of interactive procedural 3D scenes built with Three.js; switchable Christmas tree and tabbed toy dioramas",
+  "keywords": ["threejs", "webgl", "3d-scene", "procedural", "christmas-tree", "fireworks", "galaxy", "monorepo"],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kevinbuildsai/fireworks-galaxies.git"
+  },
+  "homepage": "https://github.com/kevinbuildsai/fireworks-galaxies#readme",
+  "engines": {
+    "node": ">=18"
+  },
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "start": "node scripts/hub.mjs",
+    "dev": "node scripts/hub.mjs",
+    "start:christmas-tree": "npm run start --workspace @fireworks-galaxies/christmas-tree",
+    "start:little-dioramas": "npm run start --workspace @fireworks-galaxies/little-dioramas",
+    "check": "node scripts/check.mjs"
+  }
+}

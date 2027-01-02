@@ -1,0 +1,20 @@
+{
+  "name": "@fireworks-galaxies/little-dioramas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "小小微缩场景 — toy-diorama scenes switched by tabs: Little Stone Bridge and Little New Year Square, with soft studio lighting, evening/midnight modes and layered camera navigation",
+  "license": "MIT",
+  "preview": {
+    "title": "小小微缩场景",
+    "description": "小石桥与元旦广场两个玩具微缩场景，柔光棚拍质感，支持傍晚 / 午夜模式与三级近景导航",
+    "entry": "/apps/little-dioramas/pages/"
+  },
+  "scripts": {
+    "start": "node ../../packages/static-server/bin/serve.mjs --root ../.. --entry /apps/little-dioramas/pages/",
+    "dev": "node ../../packages/static-server/bin/serve.mjs --root ../.. --entry /apps/little-dioramas/pages/"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  }
+}

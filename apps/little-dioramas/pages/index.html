@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Little Dioramas · Stone Bridge &amp; New Year Square</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
+  body { background: #f6d9df; transition: background .4s ease; }
+  body[data-scene="new-year"] { background: #d9cfe8; }
+  #stage { position: fixed; inset: 0; }
+  .scene-frame {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border: 0; display: block; background: transparent;
+    opacity: 0; transition: opacity .25s ease;
+  }
+  .scene-frame.ready { opacity: 1; }
+  #tabs {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    max-width: calc(100vw - 16px);
+    z-index: 100; display: flex; align-items: center; gap: 4px;
+    padding: 4px; border-radius: 999px;
+    background: rgba(255,250,247,.72);
+    border: 1px solid rgba(255,255,255,.70);
+    box-shadow: 0 6px 20px rgba(100,85,115,.12);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    font-family: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", system-ui, sans-serif;
+  }
+  #tabs button {
+    appearance: none; border: 0; border-radius: 999px;
+    padding: 7px 15px; font-family: inherit;
+    font-size: 12.5px; font-weight: 700; letter-spacing: .01em;
+    white-space: nowrap; cursor: pointer;
+    color: #6d5b62; background: transparent;
+    transition: background .22s, color .22s, box-shadow .22s;
+  }
+  #tabs button:hover { background: rgba(255,255,255,.55); }
+  #tabs button.active {
+    color: #fdf6ec; background: #6c5a72;
+    box-shadow: 0 2px 8px rgba(90,70,105,.22);
+  }
+  body[data-scene="new-year"] #tabs button.active { background: #5f4d7a; }
+  #tabs button:focus-visible { outline: 2px solid #d98aa8; outline-offset: 2px; }
+  @media (max-width: 700px) {
+    #tabs { top: 10px; }
+    #tabs button { padding: 6px 11px; font-size: 11.5px; }
+  }
+  @media (max-width: 390px) {
+    #tabs button { padding: 6px 9px; font-size: 10.5px; }
+  }
+</style>
+</head>
+<body data-scene="bridge">
+  <nav id="tabs" role="tablist" aria-label="Scene switcher"></nav>
+  <div id="stage"></div>
+<script>
+(() => {
+  const SCENES = {
+    bridge: { src: './bridge.html', label: 'Little Stone Bridge' },
+    'new-year': { src: './new-year.html', label: 'Little New Year Square' }
+  };
+
+  const stage = document.getElementById('stage');
+  const tabsEl = document.getElementById('tabs');
+  let current = null;
+  let frame = null;
+
+  // Keep the scene's own top-left title and top-right mode button clear of the tabs on narrow screens.
+  const NARROW_CSS = `
+    @media (max-width: 700px) {
+      #title { top: 58px !important; }
+      #modeBtn { top: 54px !important; }
+    }
+  `;
+
+  function mount(key, updateHash = true) {
+    if (!SCENES[key]) {
+      if (key) history.replaceState(null, '', '#bridge');
+      key = 'bridge';
+    }
+    if (current === key && frame) return;
+
+    current = key;
+    document.body.dataset.scene = key;
+    document.title = SCENES[key].label + ' · Little Dioramas';
+    tabs.forEach(btn => {
+      const on = btn.dataset.scene === key;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (updateHash && location.hash !== '#' + key) {
+      history.pushState(null, '', '#' + key);
+    }
+
+    const next = document.createElement('iframe');
+    next.className = 'scene-frame';
+    next.title = SCENES[key].label;
+    next.src = SCENES[key].src;
+    next.addEventListener('load', () => {
+      next.classList.add('ready');
+      try {
+        const doc = next.contentDocument;
+        if (doc && doc.head && !doc.getElementById('shell-narrow-offset')) {
+          const style = doc.createElement('style');
+          style.id = 'shell-narrow-offset';
+          style.textContent = NARROW_CSS;
+          doc.head.appendChild(style);
+        }
+        next.contentWindow.focus();
+      } catch (_) { /* cross-origin fallback: scene still renders */ }
+    });
+
+    // Unload the previous scene immediately so only one WebGL context and its
+    // shadow maps stay alive; the matching body background covers the swap.
+    if (frame) frame.remove();
+    frame = next;
+    stage.appendChild(next);
+  }
+
+  const tabs = Object.entries(SCENES).map(([key, scene]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.setAttribute('role', 'tab');
+    btn.dataset.scene = key;
+    btn.textContent = scene.label;
+    btn.addEventListener('click', () => {
+      mount(key);
+      try { frame?.contentWindow.focus(); } catch (_) {}
+    });
+    tabsEl.appendChild(btn);
+    return btn;
+  });
+
+  window.addEventListener('popstate', () => mount(location.hash.slice(1), false));
+  window.addEventListener('hashchange', () => mount(location.hash.slice(1), false));
+
+  mount(location.hash.slice(1), false);
+})();
+</script>
+</body>
+</html>

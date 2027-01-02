@@ -1,0 +1,15 @@
+{
+  "name": "@fireworks-galaxies/static-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency static file server used to preview Fireworks-Galaxies apps",
+  "license": "MIT",
+  "bin": {
+    "fireworks-serve": "./bin/serve.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs"
+  },
+  "files": ["bin", "src"]
+}

@@ -1,0 +1,134 @@
+/*
+ * Shared styles for the little-diorama scene pages.
+ * Each scene page sets data-scene on <body>; the palette and mode accents
+ * live in the custom properties below so the two scenes stay in step.
+ */
+:root {
+  --font-round: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", "Quicksand", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--page-bg);
+  font-family: var(--font-round);
+}
+
+canvas { display: block; touch-action: none; }
+
+body[data-scene="bridge"] {
+  --page-bg: #f6d9df;
+  --title-fg: #6d5b62;
+  --mode-shadow: rgba(120,95,110,.10);
+  --nav-fg: #6e5e66;
+  --nav-shadow: rgba(120,95,110,.10);
+  --nav-active-bg: #e7a9bb;
+  --nav-active-border: rgba(255,255,255,.45);
+  --nav-active-shadow: rgba(210,120,150,.28);
+  --mode-btn-bg: rgba(48,36,70,.88);
+  --mode-title-bg: rgba(58,46,78,.48);
+  --mode-nav-bg: rgba(48,36,70,.86);
+  --mode-nav-hover: rgba(80,64,108,.85);
+  --mode-nav-active-bg: #d89a6a;
+}
+
+body[data-scene="new-year"] {
+  --page-bg: #d9cfe8;
+  --title-fg: #5e526e;
+  --mode-shadow: rgba(100,85,130,.12);
+  --nav-fg: #63566f;
+  --nav-shadow: rgba(100,85,130,.10);
+  --nav-active-bg: #b39cd9;
+  --nav-active-border: rgba(255,255,255,.48);
+  --nav-active-shadow: rgba(140,115,190,.28);
+  --mode-btn-bg: rgba(48,36,76,.88);
+  --mode-title-bg: rgba(58,46,86,.48);
+  --mode-nav-bg: rgba(48,36,76,.86);
+  --mode-nav-hover: rgba(80,64,116,.85);
+  --mode-nav-active-bg: #e0a56e;
+}
+
+#title {
+  position: fixed; top: 18px; left: 20px; z-index: 10;
+  font-family: var(--font-round);
+  font-size: 17px; font-weight: 700; letter-spacing: .01em;
+  color: var(--title-fg); text-shadow: 0 1px 0 rgba(255,255,255,.6);
+  background: rgba(255,250,247,.48); border-radius: 999px; padding: 4px 10px;
+  pointer-events: none; user-select: none;
+}
+
+#modeBtn {
+  position: fixed; top: 14px; right: 18px; z-index: 10;
+  font-family: var(--font-round);
+  font-size: 13px; font-weight: 700; color: var(--title-fg);
+  background: rgba(255,250,247,.78); border: 1px solid rgba(255,255,255,.65);
+  border-radius: 999px; padding: 8px 16px; cursor: pointer;
+  box-shadow: 0 4px 14px var(--mode-shadow); backdrop-filter: blur(8px);
+  transition: background .25s, color .25s, transform .15s;
+}
+#modeBtn:hover { transform: translateY(-1px); background: rgba(255,255,255,.95); }
+
+body.mode-on #modeBtn {
+  background: var(--mode-btn-bg); color: #ffe6c4;
+  border-color: rgba(255,220,180,.24);
+}
+body.mode-on #title {
+  color: #f4e3ea; background: var(--mode-title-bg);
+  text-shadow: 0 1px 6px rgba(30,20,50,.35);
+}
+
+#ui {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  padding: 0 10px max(14px, env(safe-area-inset-bottom)); pointer-events: none;
+}
+.row {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  pointer-events: auto;
+}
+.row:empty { display: none; }
+
+button.nav {
+  font-family: var(--font-round);
+  font-size: 12.5px; font-weight: 650; color: var(--nav-fg);
+  background: rgba(255,250,247,.80); border: 1px solid rgba(255,255,255,.70);
+  border-radius: 999px; padding: 7px 14px; cursor: pointer;
+  box-shadow: 0 3px 12px var(--nav-shadow); backdrop-filter: blur(8px);
+  transition: background .2s, color .2s, transform .15s, box-shadow .2s;
+  white-space: nowrap;
+}
+button.nav:hover { transform: translateY(-1px); background: rgba(255,255,255,.96); }
+button.nav.active {
+  background: var(--nav-active-bg); color: #fff;
+  border-color: var(--nav-active-border);
+  box-shadow: 0 4px 14px var(--nav-active-shadow);
+}
+body.mode-on button.nav {
+  background: var(--mode-nav-bg); color: #f4e3ea;
+  border-color: rgba(255,220,180,.20);
+}
+body.mode-on button.nav:hover { background: var(--mode-nav-hover); }
+body.mode-on button.nav.active {
+  background: var(--mode-nav-active-bg); color: #2f243e;
+  border-color: rgba(255,230,200,.5);
+}
+
+@media (max-width: 560px) {
+  #title { font-size: 15px; top: 14px; left: 14px; }
+  #modeBtn { top: 11px; right: 12px; padding: 7px 13px; font-size: 12px; }
+  button.nav { font-size: 11.5px; padding: 6px 11px; }
+  #ui { gap: 5px; }
+}
+
+.stage-error {
+  position: fixed; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  padding: 32px; text-align: center;
+  font: 600 15px/1.65 var(--font-round);
+  color: var(--title-fg); background: var(--page-bg);
+}

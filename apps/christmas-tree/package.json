@@ -1,0 +1,21 @@
+{
+  "name": "@fireworks-galaxies/christmas-tree",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "圣诞树 — interactive procedural Christmas tree scene with switchable indoor/outdoor atmospheres",
+  "license": "MIT",
+  "preview": {
+    "title": "圣诞树",
+    "description": "室内壁炉 / 雪夜户外双氛围圣诞树，可切换主题、点亮时刻、飘雪与柔焦",
+    "entry": "/apps/christmas-tree/"
+  },
+  "scripts": {
+    "start": "node ../../packages/static-server/bin/serve.mjs --root ../.. --entry /apps/christmas-tree/",
+    "dev": "node ../../packages/static-server/bin/serve.mjs --root ../.. --entry /apps/christmas-tree/"
+  },
+  "dependencies": {
+    "@fireworks-galaxies/three-kit": "*",
+    "three": "0.188.0"
+  }
+}

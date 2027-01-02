@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas · 圣诞快乐</title>
+<link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="vignette"></div>
+<div id="frame"></div>
+
+<div id="greeting">
+  <div class="eyebrow">✦ &nbsp; SILENT NIGHT &nbsp; ✦</div>
+  <h1>Merry Christmas</h1>
+  <div class="cn">圣 诞 快 乐</div>
+  <div class="rule"></div>
+  <div class="wish">愿这个冬夜，有灯火、有壁炉、有你 ✦</div>
+</div>
+
+<div id="panel">
+  <button type="button" id="panelHead" aria-expanded="true" aria-controls="panelBody">
+    <span class="panel-title">✦ 氛围调节</span><span id="panelToggle" aria-hidden="true">▾</span>
+  </button>
+  <div id="panelBody">
+    <div class="mode-label">场景氛围</div>
+    <div class="mode-switch" id="modeSwitch" role="radiogroup" aria-label="场景氛围"></div>
+    <div class="panel-divider"></div>
+    <label><input type="checkbox" id="c_sss" checked> 叶片透光</label>
+    <label><input type="checkbox" id="c_snow" checked> 漫天飘雪</label>
+    <label><input type="checkbox" id="c_spin" checked> 缓缓旋转</label>
+    <label><input type="checkbox" id="c_dof" checked> 柔焦夜色</label>
+    <label><input type="checkbox" id="c_lights" checked> 彩灯闪烁</label>
+    <button id="celebrate">✦ 点亮时刻 ✦</button>
+  </div>
+</div>
+
+<div id="hud">拖拽旋转 · 滚轮缩放 · 右键平移<br><b>M</b> 切换氛围 · <b>H</b> 隐藏界面 · 点击星星许愿</div>
+<div id="loading"><div class="snowmark">❄</div><div>正在点亮圣诞夜…</div></div>
+<div id="err"></div>
+<noscript>请启用 JavaScript 以观看圣诞树。</noscript>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../node_modules/three/build/three.module.js",
+    "@fireworks-galaxies/three-kit": "../../packages/three-kit/src/index.js"
+  }
+}
+</script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>
