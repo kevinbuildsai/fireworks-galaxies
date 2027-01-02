@@ -62,15 +62,18 @@ function bodyGeometry(length, halfH, halfW) {
   return geo;
 }
 
-/* Forked fan tail: a slim, thin-finned sheet in the vertical XY plane, root
-   at x = 0. Kept small and light so it reads as a fin, not a chunky slab. */
+/* Forked fan tail: a slim, thin-finned sheet in the vertical XY plane. The
+   narrow root reaches forward into the peduncle so the fin grows out of the
+   body instead of meeting it at a point. */
 function tailGeometry() {
   const s = new THREE.Shape();
-  s.moveTo(0.015, 0.03);
-  s.quadraticCurveTo(-0.045, 0.058, -0.155, 0.082);
-  s.quadraticCurveTo(-0.115, 0.044, -0.095, 0.0);
-  s.quadraticCurveTo(-0.115, -0.044, -0.155, -0.082);
-  s.quadraticCurveTo(-0.045, -0.058, 0.015, -0.03);
+  s.moveTo(0.075, 0.012);
+  s.quadraticCurveTo(0.02, 0.04, -0.045, 0.06);
+  s.quadraticCurveTo(-0.10, 0.078, -0.155, 0.082);
+  s.quadraticCurveTo(-0.125, 0.045, -0.095, 0.0);
+  s.quadraticCurveTo(-0.125, -0.045, -0.155, -0.082);
+  s.quadraticCurveTo(-0.10, -0.078, -0.045, -0.06);
+  s.quadraticCurveTo(0.02, -0.04, 0.075, -0.012);
   s.closePath();
   const geo = new THREE.ExtrudeGeometry(s, {
     depth: 0.01, bevelEnabled: true, bevelThickness: 0.0035, bevelSize: 0.003,
@@ -120,6 +123,7 @@ export function createFishSchool({ scene, mat }) {
   const tailGeo = tailGeometry();
   const dorsalGeo = dorsalGeometry();
   const pectoralGeo = pectoralGeometry();
+  const peduncleGeo = new THREE.SphereGeometry(1, 12, 8);
   const eyeGeo = new THREE.SphereGeometry(0.026, 10, 8);
   const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2b2a30, roughness: 0.3, metalness: 0 });
 
@@ -135,12 +139,19 @@ export function createFishSchool({ scene, mat }) {
     body.receiveShadow = true;
     root.add(body);
 
+    // Rounded tail stalk (peduncle) bridging the body tip and the fin.
+    const peduncle = new THREE.Mesh(peduncleGeo, bodyMat);
+    peduncle.scale.set(0.085, 0.050, 0.038);
+    peduncle.position.set(-0.30, 0.004, 0);
+    peduncle.receiveShadow = true;
+    root.add(peduncle);
+
     const dorsal = new THREE.Mesh(dorsalGeo, finMat);
     dorsal.position.set(-0.03, 0.072, 0);
     root.add(dorsal);
 
     const tailPivot = new THREE.Group();
-    tailPivot.position.set(-0.33, 0.004, 0);
+    tailPivot.position.set(-0.372, 0.004, 0);
     const tail = new THREE.Mesh(tailGeo, finMat);
     tailPivot.add(tail);
     root.add(tailPivot);
@@ -181,7 +192,7 @@ export function createFishSchool({ scene, mat }) {
       const swing = Math.sin(t * f.wag + f.phase);
       f.root.position.set(x, y, z);
       f.root.rotation.y = Math.atan2(-vz, vx) + swing * 0.06;
-      f.tail.rotation.y = swing * 0.5;
+      f.tail.rotation.y = swing * 0.44;
     }
   }
 
