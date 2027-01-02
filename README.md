@@ -92,6 +92,7 @@ export const ATMOSPHERE_MODES = {
 | 顶部 tab / `#bridge` / `#new-year` | 切换小石桥与元旦广场，URL hash 同步，支持浏览器前进后退 |
 | 小石桥 · 右上角 `Evening` | 约 1 秒平滑切到傍晚，点亮桥灯与拱洞烛光 |
 | 小石桥 · 底部三级导航 | 5 部件 → 3 元素 → 2 细节，相机飞行到对应构件；`Esc` 回全景 |
+| 小石桥 · 河里的鱼 | 半透明树脂水面下 6 条锦鲤沿各自椭圆轨道巡游、摆尾；系统开启「减弱动态效果」或地址加 `?motion=0` 时静止 |
 | 元旦广场 · 右上角 `Midnight` | 约 1 秒平滑切到午夜，点亮灯笼、灯串与烟花 |
 | 元旦广场 · 点击夜空 | 在点击位置加放一朵烟花 |
 | 元旦广场 · `空格` | 齐放 5 朵烟花 |
@@ -143,6 +144,7 @@ npm workspaces monorepo。`apps/` 下每个目录是一个可独立启动的项�
 │       │   │   └── rng.js / easing.js      # 确定性随机与缓动
 │       │   ├── scenes/
 │       │   │   ├── stone-bridge.js         # 小石桥建模、灯光配色与导航机位
+│       │   │   ├── stone-bridge-fish.js    # 小石桥河底鱼群：轨道巡游、朝向与摆尾动画
 │       │   │   └── new-year-square.js      # 元旦广场建模、烟花交互、灯光配色与导航机位
 │       │   └── styles/diorama.css          # 两个场景页共用的界面样式（按 body[data-scene] 换色）
 │       ├── prompts/                        # 场景建模提示词

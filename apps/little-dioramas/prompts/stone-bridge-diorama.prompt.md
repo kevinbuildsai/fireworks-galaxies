@@ -36,7 +36,7 @@ Do not use a single sun. One light always gives hard shadows. Imagine a huge sof
 - Shadows are light and slightly cool, never black. The picture is bright, sunny and pastel, never dark or muddy.
 - Current three.js needs quite high light values: start with about 3.5 for the whole sun and 2 for the whole sky, then divide each between its lights.
 - Use filmic tone mapping so the highlights are never burnt out.
-- Nothing moves at all, so calculate the shadows once and refresh them only when switching between day and evening.
+- The scene is still apart from the fish in the river; they cast no shadows, so calculate the shadows once and refresh them only when switching between day and evening.
 - No fake dark circles under objects.
 
 ## The bridge — 5-3-2 detail rule
@@ -93,7 +93,7 @@ The bridge has 5 parts. Each part has 3 elements. Each element has 2 details. Mo
 
 ### 5. River — the water and its shores
 
-- **Water** — a chunky slab of teal water filling the channel, its surface clearly below the grass tops, its rounded edges meeting both banks with no gap; slightly less rough than everything else, still no texture
+- **Water** — a chunky slab of semi-transparent resin-like teal water filling the channel, its surface clearly below the grass tops, its rounded edges meeting both banks with no gap; slightly less rough than everything else, still no texture, with a teal river bed and small pebbles showing through
   - Three or four chunky rounded ripple bars in the water near the arch.
   - A small wooden rowing boat floating in it, with two chunky oars laid across it.
 - **Banks** — grass that slopes gently down to the water on both sides
@@ -102,6 +102,8 @@ The bridge has 5 parts. Each part has 3 elements. Each element has 2 details. Mo
 - **Landing** — a small stone path from the steps down to the water, with a tiny plank landing
   - Flat rounded stepping stones set into the bank.
   - Two chunky mooring posts at the landing.
+
+Under the surface, six chunky toy koi in soft koi colours (orange, gold, cream, coral, slate, amber) cruise along their own gentle elliptical lanes, facing their direction of travel and wagging their tails; they stay clear of banks, bed and bridge foundation and cast no shadows. When the visitor prefers reduced motion (`prefers-reduced-motion` or `?motion=0`), they hold still.
 
 ## Surroundings
 

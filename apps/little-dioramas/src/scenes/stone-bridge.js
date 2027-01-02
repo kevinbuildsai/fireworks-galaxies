@@ -7,6 +7,7 @@ import { createModeController } from '../runtime/mode.js';
 import { createNavigation } from '../runtime/navigation.js';
 import { startRenderLoop } from '../runtime/loop.js';
 import { extrudeUpGeometry } from '../runtime/geometry.js';
+import { createFishSchool } from './stone-bridge-fish.js';
 
 /* ---------------------------------------------------------------------------
    Stage, seeded variation, build tools
@@ -113,10 +114,27 @@ const grassMat = mat(C.grass, 0.94), soilMat = mat(C.soil, 0.96);
   addMesh(extrudeUpGeometry(bankShape(side, 0.28), 0.85, 0.12, 0.12, 12), soilMat, 0, -0.41, 0);
 });
 
-/* River bed, chunky water slab, sloping grassy banks */
-addMesh(rbox(3.06, 0.36, 15.0, 0.10, 3), mat(C.soilDark, 0.98), 0, 0.72, 0);
-const waterMat = mat(C.water, 0.55, { metalness: 0.02 });
+/* River bed, chunky resin water slab, sloping grassy banks */
+addMesh(rbox(3.06, 0.36, 15.0, 0.10, 3), mat(0x4f9a9c, 0.98), 0, 0.72, 0);
+// small pebbles on the bed, visible through the resin
+const pebbleRng = createRng(20270106);
+const pebbleEntries = [];
+for (let z = -6.9; z < 7.0; z += pebbleRng.rr(0.7, 1.25)){
+  pebbleEntries.push({
+    p: [pebbleRng.rr(-1.15, 1.15), 0.915, z],
+    r: [0, pebbleRng.rr(0, 3), 0],
+    s: [pebbleRng.rr(0.7, 1.4), pebbleRng.rr(0.8, 1.2), pebbleRng.rr(0.7, 1.4)],
+    c: pebbleRng.jitter(pebbleRng.pick([...C.stone, C.damp, C.waterLight]), 0.03)
+  });
+}
+instanced(rbox(0.16, 0.055, 0.13, 0.026, 2), WHITE_MAT, pebbleEntries, scene, false);
+// semi-transparent resin slab so the river bed and the fish show through
+const waterMat = new THREE.MeshStandardMaterial({
+  color: C.waterLight, roughness: 0.24, metalness: 0.02,
+  transparent: true, opacity: 0.36, depthWrite: false
+});
 addMesh(rbox(3.04, 0.40, 15.0, 0.12, 3), waterMat, 0, 1.10, 0);
+const fishSchool = createFishSchool({ scene, rbox, mat });
 // gentle grass slopes down to the water on both sides, running front-to-back
 [-1, 1].forEach(side => {
   const slope = new THREE.Shape();
@@ -989,7 +1007,15 @@ const navigation = createNavigation({
     minDistances: { part: 9.0, element: 8.0, detail: 7.4 }
   }
 });
+// fish keep cruising unless the visitor asked for reduced motion (?motion=0 too)
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const motionOff = motionQuery.matches ||
+  new URLSearchParams(window.location.search).get('motion') === '0';
+
 startRenderLoop({
   renderer, scene, camera, controls, navigation, mode,
-  cameraFloorY: 1.72, targetFloorY: 0.2
+  cameraFloorY: 1.72, targetFloorY: 0.2,
+  onFrame(now) {
+    if (!motionOff) fishSchool.update(now);
+  }
 });
