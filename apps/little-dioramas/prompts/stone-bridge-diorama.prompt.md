@@ -1,16 +1,16 @@
 # Little Stone Bridge — 3D toy diorama brief
 
-Build a 3D toy-diorama stone bridge in three.js as the `pages/bridge.html` scene page of `apps/little-dioramas` (three.js 0.188 loaded from the repository's local `node_modules` via an import map; markup in `pages/bridge.html`, scene modelling in `src/scenes/stone-bridge.js`, shared runtime in `src/runtime/*.js` and `src/styles/diorama.css`). It should look like a polished CGI render of a handmade toy diorama photographed in a bright studio: slightly blocky, every edge softly rounded, smooth matte colors, no textures, very soft light. Cozy, cheerful, storybook mood.
+Build a 3D toy-diorama stone bridge in three.js as the `pages/bridge.html` scene page of `apps/little-dioramas` (three.js 0.188 loaded from the repository's local `node_modules` via an import map; markup in `pages/bridge.html`, scene modelling in `src/scenes/stone-bridge.js`, the swimming koi in `src/scenes/stone-bridge-fish.js`, shared runtime in `src/runtime/*.js` and `src/styles/diorama.css`). It should look like a polished CGI render of a handmade toy diorama photographed in a bright studio: slightly blocky, every edge softly rounded, smooth matte colors, no textures, very soft light. Cozy, cheerful, storybook mood.
 
 ## Hard constraints
 
-- Scene page `pages/bridge.html` plus its module `src/scenes/stone-bridge.js`; three.js 0.188 from the repository's local `node_modules` via import map; build on the shared stage, rounded-box builders, shadow-light rig, mode toggle, navigation and render loop in `src/runtime/`; no placeholders, nothing left out.
+- Scene page `pages/bridge.html` plus its modules `src/scenes/stone-bridge.js` and `src/scenes/stone-bridge-fish.js`; three.js 0.188 from the repository's local `node_modules` via import map; build on the shared stage, rounded-box builders, shadow-light rig, mode toggle, navigation and render loop in `src/runtime/`; no placeholders, nothing left out.
 - Island is a thick square grass slab with strongly rounded corners, also when seen from above; about 1.6 times as wide as the bridge is long. Under the grass is a slightly smaller layer of brown soil.
-- River is a channel about a fifth of the island width, running from the front edge to the back edge, cut through both layers.
+- River is a channel about a fifth of the island width, running from the front edge to the back edge, cut through both layers, filled with a semi-transparent resin water slab over a teal bed with pebbles and six toy koi swimming beneath the surface (see Motion).
 - Bridge crosses the river left to right through the middle of the island, its two ends resting on the banks; front face with the arch and right end visible.
 - Default view: front right, slightly from above, narrow field of view (about 26 degrees) so it feels like a miniature. The whole island, including the river and the trees, fits in the frame with free space around it, on desktop and on portrait phones.
 - Lighting: 5 sun directional lights + 6 sky directional lights, all casting shadows; whole sun ~3.5, whole sky ~2, sun at most twice as strong as the whole sky together; `PCFShadowMap` with a large radius; ACES filmic tone mapping; shadows refreshed only on day/evening switch.
-- Counts: 21 voussoirs, 9 cobble rows across the deck, about 8 trees, about 8 dragonflies, at least 12 lavender flowers per planter.
+- Counts: 21 voussoirs, 9 cobble rows across the deck, about 8 trees, about 8 dragonflies, at least 12 lavender flowers per planter, 6 koi.
 - Reuse geometries and materials, and use instancing for voussoirs, ashlar blocks, cobbles, balusters and boulders so it runs smoothly.
 
 ## Style
@@ -103,7 +103,30 @@ The bridge has 5 parts. Each part has 3 elements. Each element has 2 details. Mo
   - Flat rounded stepping stones set into the bank.
   - Two chunky mooring posts at the landing.
 
-Under the surface, six chunky toy koi in soft koi colours (orange, gold, cream, coral, slate, amber) cruise along their own gentle elliptical lanes, facing their direction of travel and wagging their tails; they stay clear of banks, bed and bridge foundation and cast no shadows. When the visitor prefers reduced motion (`prefers-reduced-motion` or `?motion=0`), they hold still.
+Under the surface, six chunky toy koi cruise along their own lanes (see Motion).
+
+## Motion — the river fish
+
+The only moving things in the scene are the fish; everything else stays still so the shadow map stays static.
+
+- **Module.** Keep the fish in `src/scenes/stone-bridge-fish.js`, exporting `createFishSchool({ scene, rbox, mat })` which returns `{ update(now), group }`. Give it its own seeded RNG (`createRng(20270105)`) so the fish never disturb the layout of the rest of the scene. `stone-bridge.js` creates it beside the water slab and calls `update(now)` from the render loop's `onFrame(now)` hook.
+- **Water and bed.** Water is a chunky slab of `MeshStandardMaterial` with color `0x7dd0d3`, roughness about 0.24, metalness 0.02, `transparent: true`, `opacity` about 0.36 and `depthWrite: false` so the bed and fish show through. The bed slab (top at y = 0.90) is teal (`0x4f9a9c`); scatter 12–16 small rounded pebbles on the bed with a separate seed (instanced, no shadows). Water top sits at y = 1.30, grass tops above it.
+- **Fish shape.** Each fish is a small group facing +X, built from the shared rounded-box helper: rounded body about 0.68 × 0.22 × 0.19 with radius 0.10; a lighter dorsal strip about 0.22 × 0.075 × 0.042 tilted back on top; a flat four-sided cone tail fan (radius 0.135, length 0.29, flattened to about a third in z) hung on a pivot behind the body so it can swing; two tiny dark sphere eyes on the sides of the head. Body roughness about 0.62, fins about 0.66, matte toy finish. Six tints with lighter fins: orange `0xf2843f`, gold `0xf5c95a`, cream `0xf7f0e2`, coral `0xe8604c`, slate `0x6f86a6`, amber `0xef9a5a`. Vary each fish's overall scale by about 0.88–1.06 from the seeded RNG.
+- **Lanes.** Each fish cruises on its own horizontal ellipse in the river: `x = cx + rx * cos(theta)`, `z = cz + rz * sin(theta)`, with `theta` advancing at a constant signed angular speed. Keep every lane inside |x| ≤ 1.1 and |z| ≤ 6.3 and the body centers at y = 1.05–1.10, so fish never touch banks, bed, bridge foundation or the water surface. Suggested lanes:
+
+  | # | cx | cz | rx | rz | y | surface speed | dir | phase |
+  |---|---|---|---|---|---|---|---|---|
+  | 1 | -0.42 | 2.10 | 0.55 | 2.40 | 1.05 | 0.52 | 1 | 0.3 |
+  | 2 | 0.48 | -1.60 | 0.42 | 2.80 | 1.09 | 0.46 | -1 | 2.1 |
+  | 3 | 0.05 | 4.40 | 0.62 | 1.90 | 1.06 | 0.58 | 1 | 4.2 |
+  | 4 | -0.35 | -4.20 | 0.52 | 2.00 | 1.10 | 0.55 | 1 | 1.2 |
+  | 5 | 0.35 | 0.20 | 0.38 | 1.15 | 1.05 | 0.72 | -1 | 5.0 |
+  | 6 | -0.05 | 1.00 | 0.74 | 1.35 | 1.08 | 0.60 | 1 | 3.3 |
+
+  Angular speed = surface speed / ((rx + rz) / 2).
+- **Animation.** Position from the ellipse; heading from the tangent (`rotation.y = atan2(-vz, vx)`); a gentle vertical bob of about ±0.02 at a different rate per fish; tail pivot swings about ±0.46 rad at 4.6 + surface speed × 3.2 rad/s, phase-offset per fish. All motion is a pure function of elapsed time in seconds, so there is no integration drift.
+- **Shadows.** Fish set `castShadow = false` (receive shadows is fine); they are under water and must never invalidate the static shadow map. Do not refresh the shadow map per frame.
+- **Reduced motion.** When `window.matchMedia('(prefers-reduced-motion: reduce)').matches` or the page URL carries `?motion=0`, call only the initial pose (`update(0)`) and skip per-frame updates; the fish hold still and everything else renders unchanged.
 
 ## Surroundings
 
@@ -132,8 +155,12 @@ Go through the positions and sizes of the parts and fix these typical mistakes:
 - the deck rests on the spandrel walls and the abutments, the parapets rest on the deck, the coping on the parapets, the newel posts, lamp posts and planters on the coping; nothing floats, nothing is detached
 - the steps reach the ground at both ends and touch the deck, and the wing walls meet the banks with no gap and no overlap
 - the boat floats on the water surface and does not cut into a bank or the arch
+- the fish swim entirely under the water surface and above the bed, never poking through the surface, a bank or the bridge foundation, and their tails never poke out of the water
+- the water is translucent enough that the bed pebbles and fish colours read clearly from the full view and from the River / Water close-up, yet still reads as teal water; fish face their direction of travel, tails wag, and nothing jitters or flips when a fish passes under the arch or the boat
+- fish cast no shadows and the shadow map is not refreshed per frame
+- with `prefers-reduced-motion` or `?motion=0` the fish hold a still pose and the rest of the page renders unchanged
 - voussoirs, ashlar blocks, cobbles and boulders sit on their surfaces and never z-fight or poke through each other
 - the picket fence shadow on the grass has soft edges and no multiple outlines
 - the whole island is visible when the page opens, on desktop and on portrait phones
 
-Render and inspect four views before delivering: the default desktop view, evening mode, a level-3 detail close-up (Arch / Arch ring / Voussoirs), and a portrait phone view. Check each one against the list above and fix anything that fails.
+Render and inspect five views before delivering: the default desktop view, evening mode, a level-3 detail close-up (Arch / Arch ring / Voussoirs), the River / Water close-up with the koi, and a portrait phone view. Check each one against the list above and fix anything that fails.
